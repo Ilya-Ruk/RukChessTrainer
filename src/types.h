@@ -5,7 +5,7 @@
 #include <stdbool.h>
 
 #define N_INPUT 768
-#define N_HIDDEN 128
+#define N_HIDDEN 256
 #define N_OUTPUT 1
 
 #define THREADS 16
@@ -15,10 +15,10 @@
 
 // Adam (AMSGrad)
 
-#define ALPHA 0.002f
+#define ALPHA 0.001f
 #define BETA1 0.9f
 #define BETA2 0.999f
-#define EPSILON 1e-8f
+#define EPSILON 1e-7f
 
 // Limits
 
@@ -30,7 +30,7 @@
 // Learning rate scheduler
 
 #define VIRTUAL_EPOCH_SIZE 3000 // 49152000 positions
-#define LR_DECAY 0.99692f
+#define LR_DECAY 0.992f
 
 enum {
   WHITE_PAWN,

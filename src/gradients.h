@@ -64,7 +64,7 @@ void ApplyGradients(NN* nn, NNGradients* gradients, BatchGradients* local, uint8
       g += local[t].outputWeights[i];
     }
 
-    UpdateAndApplyGradient(&nn->outputWeights[i], &gradients->outputWeights[i], g, step, -2.0f, 2.0f);
+    UpdateAndApplyGradient(&nn->outputWeights[i], &gradients->outputWeights[i], g, step, -1.98f, 1.98f);
   }
 
   float g = 0.0f;
@@ -73,7 +73,7 @@ void ApplyGradients(NN* nn, NNGradients* gradients, BatchGradients* local, uint8
     g += local[t].outputBias;
   }
 
-  UpdateAndApplyGradient(&nn->outputBias, &gradients->outputBias, g, step, -2.0f, 2.0f);
+  UpdateAndApplyGradient(&nn->outputBias, &gradients->outputBias, g, step, -1.98f, 1.98f);
 }
 
 void ClearGradients(NNGradients* gradients)
