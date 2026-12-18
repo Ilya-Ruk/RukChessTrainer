@@ -37,11 +37,9 @@ static float TotalError(DataSet* data, NN* nn)
   return e / data->n;
 }
 
-static float Train(int batch, DataSet* data, NN* nn, BatchGradients* local, uint8_t* active)
+static float Train(int batch, DataSet* data, NN* nn, BatchGradients* local)
 {
   float e = 0.0f;
-
-  uint8_t actives[THREADS][N_INPUT] = {0};
 
 #pragma omp parallel for schedule(static) num_threads(THREADS)
   for (int t = 0; t < THREADS; t++) {
@@ -94,19 +92,10 @@ static float Train(int batch, DataSet* data, NN* nn, BatchGradients* local, uint
       int f1 = f->features[board->stm][i];
       int f2 = f->features[board->stm ^ 1][i];
 
-      actives[t][f1] = 1;
-      actives[t][f2] = 1;
-
       for (int j = 0; j < N_HIDDEN; j++) {
         local[t].inputWeights[f1 * N_HIDDEN + j] += hiddenLosses[board->stm][j];
         local[t].inputWeights[f2 * N_HIDDEN + j] += hiddenLosses[board->stm ^ 1][j];
       }
-    }
-  }
-
-  for (int t = 0; t < THREADS; t++) {
-    for (int i = 0; i < N_INPUT; i++) {
-      active[i] |= actives[t][i];
     }
   }
 
@@ -288,8 +277,7 @@ int main(int argc, char** argv)
   // Train net
 
   int step = 1;
-
-  alpha = ALPHA;
+  int totalSteps = MAX_EPOCHS * (MAX_TRAIN_POSITIONS / BATCH_SIZE);
 
   for (int epoch = 1; epoch <= MAX_EPOCHS; epoch++) {
     long epochStartTime = GetTimeMS();
@@ -311,20 +299,15 @@ int main(int argc, char** argv)
     float newTrainError = 0.0f;
 
     for (int b = 0; b < batches; b++) {
-      uint8_t active[N_INPUT] = {0};
+      newTrainError += Train(b, trainData, nn, local);
 
-      newTrainError += Train(b, trainData, nn, local, active);
+      float progress = (float)step / (float)totalSteps;
+      float lr = LR_MIN + 0.5f * (LR0 - LR_MIN) * (1.0f + cosf(PI * progress));
 
-      ApplyGradients(nn, gradients, local, active, step);
+      ApplyGradients(nn, gradients, local, step, lr);
 
       if ((b + 1) % 1000 == 0) {
         printf("Batch: %5d / %5d\n", b + 1, batches);
-      }
-
-      // Learning rate update
-
-      if (step % VIRTUAL_EPOCH_SIZE == 0) {
-          alpha *= LR_DECAY;
       }
 
       step++;
@@ -354,13 +337,12 @@ int main(int argc, char** argv)
 
     printf("Calculate valid error...DONE\n\n");
 
-    // Print epoch, alpha, train and valid errors with delta, time and speed
+    // Print epoch, train and valid errors with delta, time and speed
 
     long epochEndTime = GetTimeMS();
 
-    printf("Epoch %3d Alpha %.8f Train error %.8f (%+.8f) Valid error %.8f (%+.8f) Time %ld sec. Speed %7.0f pos./sec.\n\n",
+    printf("Epoch: %3d Train error: %.8f (%+.8f) Valid error: %.8f (%+.8f) Time: %ld sec Speed: %7.0f pos/sec\n\n",
            epoch,
-           alpha,
            newTrainError,
            newTrainError - trainError,
            newValidError,

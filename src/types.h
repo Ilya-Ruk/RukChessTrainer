@@ -5,32 +5,31 @@
 #include <stdbool.h>
 
 #define N_INPUT 768
-#define N_HIDDEN 256
+#define N_HIDDEN 512
 #define N_OUTPUT 1
 
-#define THREADS 16
+#define THREADS 12
 #define BATCH_SIZE 16384
 
 #define NUM_REGS (N_HIDDEN * (int)sizeof(float) / (int)sizeof(__m256))
 
-// Adam (AMSGrad)
+#define PI 3.14159265f
 
-#define ALPHA 0.001f
+// Adam
+
+#define LR0 0.0015f
+#define LR_MIN 0.00005f
+
 #define BETA1 0.9f
 #define BETA2 0.999f
-#define EPSILON 1e-7f
+#define EPSILON 1e-8f
 
 // Limits
 
-#define MAX_VALID_POSITIONS 15000000
-#define MAX_TRAIN_POSITIONS 275000000
+#define MAX_EPOCHS 6
 
-#define MAX_EPOCHS 500
-
-// Learning rate scheduler
-
-#define VIRTUAL_EPOCH_SIZE 3000 // 49152000 positions
-#define LR_DECAY 0.992f
+#define MAX_VALID_POSITIONS 10000000
+#define MAX_TRAIN_POSITIONS 400000000
 
 enum {
   WHITE_PAWN,
@@ -88,7 +87,7 @@ typedef struct {
 } __attribute__((aligned(64))) NNAccumulators;
 
 typedef struct {
-  float M, V, Vmax;
+  float M, V;
 } Gradient;
 
 typedef struct {
@@ -107,8 +106,8 @@ typedef struct {
   float inputWeights[N_INPUT * N_HIDDEN];
 } BatchGradients;
 
-extern const Piece opposite[12];
+extern const float SS;
 
-extern float alpha;
+extern const Piece opposite[12];
 
 #endif

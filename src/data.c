@@ -43,10 +43,10 @@ void LoadEntries(char* path, DataSet* data, int n)
     exit(1);
   }
 
-  char in[128];
+  char in[256];
   int p = 0;
 
-  while (p < n && fgets(in, 128, fp)) {
+  while (p < n && fgets(in, 256, fp)) {
     LoadDataEntry(in, &data->entries[p++]);
 
     if (p % 1000000 == 0) {
