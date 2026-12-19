@@ -29,7 +29,7 @@ INLINE uint64_t NetworkHash(NN* nn)
   return hash;
 }
 
-INLINE void CReLU(float* v)
+INLINE void SCReLU(float* v)
 {
   const __m256 zero = _mm256_setzero_ps();
   const __m256 one = _mm256_set1_ps(1.0f);
@@ -37,13 +37,15 @@ INLINE void CReLU(float* v)
   __m256* vector = (__m256*)v;
 
   for (int j = 0; j < NUM_REGS; j++) {
-    vector[j] = _mm256_min_ps(_mm256_max_ps(zero, vector[j]), one);
+    __m256 clamped = _mm256_min_ps(_mm256_max_ps(zero, vector[j]), one);
+
+    vector[j] = _mm256_mul_ps(clamped, clamped);
   }
 }
 
-INLINE float CReLUPrime(float s)
+INLINE float SCReLUPrime(float s)
 {
-  return s > 0.0f && s < 1.0f;
+  return (s > 0.0f && s < 1.0f) ? (2.0f * s) : 0.0f;
 }
 
 INLINE float DotProduct(float* v1, float* v2)

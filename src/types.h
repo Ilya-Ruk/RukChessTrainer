@@ -26,10 +26,10 @@
 
 // Limits
 
-#define MAX_EPOCHS 6
+#define MAX_EPOCHS 8
 
 #define MAX_VALID_POSITIONS 10000000
-#define MAX_TRAIN_POSITIONS 400000000
+#define MAX_TRAIN_POSITIONS 409600000
 
 enum {
   WHITE_PAWN,
@@ -105,8 +105,6 @@ typedef struct {
   float inputBiases[N_HIDDEN];
   float inputWeights[N_INPUT * N_HIDDEN];
 } BatchGradients;
-
-extern const float SS;
 
 extern const Piece opposite[12];
 

@@ -29,10 +29,10 @@ void NNPredict(NN* nn, Features* f, Color stm, NNAccumulators* results)
     }
   }
 
-  // CReLU
+  // SCReLU
 
-  CReLU(results->acc[WHITE]);
-  CReLU(results->acc[BLACK]);
+  SCReLU(results->acc[WHITE]);
+  SCReLU(results->acc[BLACK]);
 
   // Output
 

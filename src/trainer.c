@@ -69,8 +69,8 @@ static float Train(int batch, DataSet* data, NN* nn, BatchGradients* local)
     float hiddenLosses[2][N_HIDDEN];
 
     for (int i = 0; i < N_HIDDEN; i++) {
-      hiddenLosses[board->stm][i] = outputLoss * nn->outputWeights[i] * CReLUPrime(activations->acc[board->stm][i]);
-      hiddenLosses[board->stm ^ 1][i] = outputLoss * nn->outputWeights[i + N_HIDDEN] * CReLUPrime(activations->acc[board->stm ^ 1][i]);
+      hiddenLosses[board->stm][i] = outputLoss * nn->outputWeights[i] * SCReLUPrime(activations->acc[board->stm][i]);
+      hiddenLosses[board->stm ^ 1][i] = outputLoss * nn->outputWeights[i + N_HIDDEN] * SCReLUPrime(activations->acc[board->stm ^ 1][i]);
     }
 
     // Output layer gradients
