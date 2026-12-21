@@ -39,7 +39,7 @@ void ApplyGradients(NN* nn, NNGradients* gradients, BatchGradients* local, int s
         g += local[t].inputWeights[idx];
       }
 
-      UpdateAndApplyGradient(&nn->inputWeights[idx], &gradients->inputWeights[idx], g, step, lr, 15.5f);
+      UpdateAndApplyGradient(&nn->inputWeights[idx], &gradients->inputWeights[idx], g, step, lr, 1.98f);
     }
   }
 
@@ -51,7 +51,7 @@ void ApplyGradients(NN* nn, NNGradients* gradients, BatchGradients* local, int s
       g += local[t].inputBiases[i];
     }
 
-    UpdateAndApplyGradient(&nn->inputBiases[i], &gradients->inputBiases[i], g, step, lr, 15.5f);
+    UpdateAndApplyGradient(&nn->inputBiases[i], &gradients->inputBiases[i], g, step, lr, 0.0f);
   }
 
 #pragma omp parallel for schedule(static) num_threads(THREADS)
@@ -62,7 +62,7 @@ void ApplyGradients(NN* nn, NNGradients* gradients, BatchGradients* local, int s
       g += local[t].outputWeights[i];
     }
 
-    UpdateAndApplyGradient(&nn->outputWeights[i], &gradients->outputWeights[i], g, step, lr, 63.9f);
+    UpdateAndApplyGradient(&nn->outputWeights[i], &gradients->outputWeights[i], g, step, lr, 0.0f);
   }
 
   float g = 0.0f;
@@ -71,7 +71,7 @@ void ApplyGradients(NN* nn, NNGradients* gradients, BatchGradients* local, int s
     g += local[t].outputBias;
   }
 
-  UpdateAndApplyGradient(&nn->outputBias, &gradients->outputBias, g, step, lr, 63.9f);
+  UpdateAndApplyGradient(&nn->outputBias, &gradients->outputBias, g, step, lr, 0.0f);
 }
 
 void ClearGradients(NNGradients* gradients)

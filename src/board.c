@@ -94,7 +94,7 @@ void ParseFen(char* fen, Board* board)
           break;
 
         default:
-          printf("Unable to parse FEN: %s!\n", _fen);
+          printf("Unable to parse FEN: %s\n", _fen);
           exit(1);
       }
 
@@ -108,7 +108,7 @@ void ParseFen(char* fen, Board* board)
     } else if (c == '/') {
       sq--;
     } else {
-      printf("Unable to parse FEN: %s!\n", _fen);
+      printf("Unable to parse FEN: %s\n", _fen);
 
       exit(1);
     }

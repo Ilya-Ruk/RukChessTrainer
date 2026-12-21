@@ -2,6 +2,7 @@
 #define NN_H
 
 #include <immintrin.h>
+#include <math.h>
 
 #include "types.h"
 #include "util.h"
@@ -45,7 +46,7 @@ INLINE void SCReLU(float* v)
 
 INLINE float SCReLUPrime(float s)
 {
-  return (s > 0.0f && s < 1.0f) ? (2.0f * s) : 0.0f;
+  return (s > 0.0f && s < 1.0f) ? (2.0f * sqrtf(s)) : 0.0f;
 }
 
 INLINE float DotProduct(float* v1, float* v2)
